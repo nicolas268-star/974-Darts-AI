@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {emptyAnswers,clubs,experience,awareness,frequencies,devices,satisfaction,benefits,features,priorities,barriers,normalize,validateAnswers,visibleSteps,summarize,stepError} from '../lib/voc/model.ts';
+import {emptyAnswers,clubs,experience,awareness,frequencies,devices,satisfaction,benefits,features,priorities,barriers,costEstimates,normalize,validateAnswers,visibleSteps,summarize,stepError} from '../lib/voc/model.ts';
 let tests=0;
 const check=(name,fn)=>{fn();tests++;console.log('PASS',name);};
-const base={...emptyAnswers,club:clubs[0],experience:experience[1],awareness:awareness[0],frequency:frequencies[1],device:devices[0],satisfaction:Object.fromEntries(satisfaction.map(x=>[x,5])),benefits:Object.fromEntries(benefits.map(x=>[x,4])),features:[features[0]],priorities:[priorities[0]],nps:10};
+const base={...emptyAnswers,club:clubs[0],experience:experience[1],awareness:awareness[0],frequency:frequencies[1],device:devices[0],satisfaction:Object.fromEntries(satisfaction.map(x=>[x,5])),benefits:Object.fromEntries(benefits.map(x=>[x,4])),features:[features[0]],priorities:[priorities[0]],nps:10,costEstimate:costEstimates[2]};
 const non=normalize({...base,awareness:awareness[2],barriers:[barriers[0]]});
 check('user path',()=>assert.deepEqual(visibleSteps(base),[0,1,2,3,4]));
 check('nonuser path',()=>assert.deepEqual(visibleSteps(non),[0,1,3,4]));
@@ -25,4 +25,7 @@ const row=answers=>({submitted_day:'2027-01-01',answers});
 check('empty sample distinct from 0',()=>{const s=summarize([]);assert.equal(s.csat,null);assert.equal(s.nps,null);assert.equal(s.adoption,null);});
 check('NPS, CSAT and adoption denominators',()=>{const s=summarize([row(base),row({...base,nps:6,satisfaction:{...base.satisfaction,[satisfaction[6]]:3}}),row({...base,nps:null,satisfaction:{...base.satisfaction,[satisfaction[6]]:null}}),row(non)]);assert.equal(s.nps,0);assert.equal(s.npsBase,2);assert.equal(s.csat,50);assert.equal(s.csatBase,2);assert.equal(s.adoption,75);assert.equal(s.awareness,75);assert.equal(s.priorities[0].percent,100);});
 check('verbatim hidden for group below 5',()=>assert.deepEqual(summarize([row({...base,comment:'example'})]).verb_atim,[]));
+check('cost estimate required and allowlisted',()=>{assert.equal(validateAnswers({...base,costEstimate:''}),null);assert.equal(validateAnswers({...base,costEstimate:'999 euros'}),null);assert.ok(stepError(4,{...base,costEstimate:''}));});
+check('unknown and refusal allowed for everyone',()=>{assert.ok(validateAnswers({...base,costEstimate:costEstimates[7]}));assert.ok(validateAnswers({...non,costEstimate:costEstimates[8]}));});
+check('cost distribution includes non-users, unknown and refusal',()=>{const s=summarize([row(base),row({...non,costEstimate:costEstimates[7]}),row({...base,costEstimate:costEstimates[8]}),row({...base,costEstimate:costEstimates[6]})]);assert.equal(s.costKnownBase,2);assert.equal(s.costEstimate[2].count,1);assert.equal(s.costEstimate[7].percent,25);assert.equal(s.costEstimate[8].base,4);assert.equal(s.costEstimate.reduce((sum,x)=>sum+x.count,0),4);});
 console.log(`${tests} tests succeeded`);
