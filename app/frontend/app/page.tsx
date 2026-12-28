@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ReunionClubMap } from "@/components/home/ReunionClubMap";
+import { VocInvitation } from "@/components/home/VocInvitation";
 import type { CompetitionCatalog } from "@/lib/types/sprint14";
 import "./home.css";
 
@@ -217,6 +218,8 @@ export default async function HomePage() {
             <i />
           </div>
         </section>
+
+        <VocInvitation />
 
         <section className="home-section championship-section">
           <div className="home-section-heading">
