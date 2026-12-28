@@ -1,0 +1,67 @@
+name: 974Darts VoC
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        description: Étape VoC
+        required: true
+        default: tests
+        options: [tests, diagnostic, deploy-closed]
+permissions:
+  contents: read
+concurrency:
+  group: voc-ovh
+  cancel-in-progress: false
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 33399a09ec969b16cfdda2b9b0173592f17f17a2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: app/frontend
+        run: |
+          npm ci
+          node --experimental-strip-types scripts/test-voc.mjs
+  ovh:
+    needs: tests
+    if: inputs.operation == 'diagnostic' || inputs.operation == 'deploy-closed'
+    runs-on: ubuntu-latest
+    permissions: {}
+    environment: voc-ovh
+    timeout-minutes: 20
+    steps:
+      - name: Appel de la commande restreinte sur le VPS
+        env:
+          MODE: ${{ inputs.operation }}
+          KEY: ${{ secrets.VOC_SSH_KEY }}
+          HOST_KEY: ${{ secrets.VOC_KNOWN_HOSTS }}
+          RELEASE: ${{ vars.VOC_APPROVED_RELEASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            diagnostic) cmd=voc-diagnostic ;;
+            deploy-closed)
+              [[ "$RELEASE" =~ ^[0-9a-f]{40}$ ]] || exit 1
+              cmd="voc-deploy-closed $RELEASE"
+              ;;
+            *) exit 1 ;;
+          esac
+          test -n "$KEY" && test -n "$HOST_KEY" || exit 1
+          umask 077
+          d=$(mktemp -d)
+          trap 'rm -f "$d/key" "$d/hosts"; rmdir "$d"' EXIT
+          printf '%s\n' "$KEY" > "$d/key"
+          printf '%s\n' "$HOST_KEY" > "$d/hosts"
+          unset KEY HOST_KEY
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$d/hosts" \
+            -i "$d/key" voc-deploy@vps-8d2c88b1.vps.ovh.net "$cmd"
