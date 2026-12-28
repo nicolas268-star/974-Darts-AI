@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-const excluded = ["/admin", "/login", "/auth", "/forgot-password", "/update-password"];
+const excluded = ["/voc", "/admin", "/login", "/auth", "/forgot-password", "/update-password"];
 const audienceOptOutKey = "974-audience-opt-out";
 
 function deviceType() {
@@ -40,3 +40,4 @@ export default function AudienceTracker() {
   }, [pathname]);
   return null;
 }
+

@@ -16,6 +16,7 @@ const items = [
   { href: "/admin/calendar", label: "Calendrier", test: (p: string) => p.startsWith("/admin/calendar") },
   { href: "/admin/classement-individuel", label: "Classement individuel", test: (p: string) => p.startsWith("/admin/classement-individuel") },
   { href: "/admin/tournament-watch", label: "Veille tournois", test: (p: string) => p.startsWith("/admin/tournament-watch") },
+  { href: "/admin/voc", label: "Voice of Customer", test: (p: string) => p.startsWith("/admin/voc") },
   { href: "/admin/audience", label: "Audience", test: (p: string) => p.startsWith("/admin/audience") },
   { href: "/admin/communication/match-day", label: "Communication · Match Day", test: (p: string) => p.startsWith("/admin/communication/match-day") },
   { href: "/admin/visibility", label: "Visibilité", test: (p: string) => p.startsWith("/admin/visibility") },
@@ -37,6 +38,7 @@ function pageLabel(pathname: string) {
   if (pathname.startsWith("/admin/calendar")) return "Calendrier";
   if (pathname.startsWith("/admin/classement-individuel")) return "Classement individuel";
   if (pathname.startsWith("/admin/tournament-watch")) return "Veille tournois";
+  if (pathname.startsWith("/admin/voc")) return "Voice of Customer";
   if (pathname.startsWith("/admin/audience")) return "Audience";
   if (pathname.startsWith("/admin/communication/match-day")) return "Communication · Studio Match Day";
   if (pathname.startsWith("/admin/visibility")) return "Visibilité";
@@ -86,3 +88,4 @@ export default function AdminNavigation({ matchDayEnabled = false }: { matchDayE
     </div>
   );
 }
+

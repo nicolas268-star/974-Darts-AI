@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             Cette page explique simplement quelles données sont utilisées par
             974 Darts AI, pourquoi elles le sont et comment exercer vos droits.
           </p>
-          <span className="legal-update">Dernière mise à jour : {legalIdentity.updatedAt}</span>
+          <span className="legal-update">Dernière mise à jour : 28 décembre 2026</span>
         </header>
 
         <section className="legal-summary" aria-label="Résumé de confidentialité">
@@ -89,6 +89,12 @@ export default function PrivacyPage() {
                     <td>Mesurer la fréquentation et améliorer les pages du site</td>
                     <td>Intérêt légitime de l’éditeur, avec droit d’opposition ci-dessous</td>
                     <td>12 mois maximum</td>
+                  </tr>
+                  <tr>
+                    <td>Réponses volontaires à la consultation 974Darts : club déclaré, rôle éventuel de capitaine, ancienneté, avis, préférences et commentaires facultatifs, jour de réponse et identifiant technique de soumission non lié à un compte</td>
+                    <td>Mesurer les besoins et la satisfaction des joueurs afin de prioriser les améliorations. Les réponses détaillées sont accessibles uniquement à l’administrateur habilité ; aucun nom ou numéro de licence n’est demandé. Les données techniques de sécurité sont traitées séparément.</td>
+                    <td>Participation volontaire à la consultation ; intérêt légitime de l’éditeur à améliorer le service</td>
+                    <td>3 mois dans la base active, puis suppression automatique. Des synthèses non identifiantes peuvent être conservées. Les sauvegardes techniques temporaires suivent leur propre cycle d’effacement.</td>
                   </tr>
                   <tr>
                     <td>Données techniques de connexion et de sécurité susceptibles d’être générées par OVHcloud ou Supabase, telles que l’adresse IP, l’horodatage et le navigateur</td>
